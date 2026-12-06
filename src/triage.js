@@ -68,7 +68,7 @@ class TriageModal extends Modal {
   bindKeys() {
     const key = (k, fn) =>
       this.scope.register([], k, (e) => {
-        if (document.activeElement && /input|textarea/i.test(document.activeElement.tagName)) return true;
+        if (activeDocument.activeElement && /input|textarea/i.test(activeDocument.activeElement.tagName)) return true;
         e.preventDefault();
         fn();
         return false;

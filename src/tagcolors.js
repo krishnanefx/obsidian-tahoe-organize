@@ -42,22 +42,38 @@ class TagColors {
   }
 
   enable() {
-    try {
-      this.sheet = new CSSStyleSheet();
-      document.adoptedStyleSheets = [...document.adoptedStyleSheets, this.sheet];
-    } catch {
-      // no constructable stylesheets here: no colors
-      this.sheet = null;
-    }
+    // A stylesheet can only be adopted by the document it was made in, so each
+    // window (the main one and every popout) gets its own copy of the rules.
+    this.sheets = new Map(); // document → its stylesheet
+    this.css = "";
+    this.sheet = this.adopt(activeDocument) || null;
+    this.app.workspace.iterateAllLeaves((leaf) => this.adopt(leaf.view.containerEl.ownerDocument));
+    this.plugin.registerEvent(this.app.workspace.on("window-open", (_win, win) => this.adopt(win.document)));
+    this.plugin.registerEvent(this.app.workspace.on("window-close", (_win, win) => this.sheets.delete(win.document)));
     this.plugin.registerEvent(this.app.metadataCache.on("resolved", () => this.update()));
     this.plugin.registerEvent(this.app.metadataCache.on("changed", () => this.update()));
     this.plugin.registerEvent(this.app.vault.on("rename", () => this.update()));
     this.render();
   }
 
+  adopt(doc) {
+    if (!doc || this.sheets.has(doc)) return this.sheets.get(doc);
+    try {
+      const sheet = new doc.defaultView.CSSStyleSheet();
+      sheet.replaceSync(this.css);
+      doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
+      this.sheets.set(doc, sheet);
+      return sheet;
+    } catch {
+      // no constructable stylesheets here: no colors in this window
+      return null;
+    }
+  }
+
   disable() {
     this.update.cancel();
-    if (this.sheet) document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== this.sheet);
+    for (const [doc, sheet] of this.sheets || []) doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((s) => s !== sheet);
+    this.sheets = new Map();
     this.sheet = null;
   }
 
@@ -90,7 +106,7 @@ class TagColors {
   }
 
   render() {
-    if (!this.sheet) return;
+    if (!this.sheets || !this.sheets.size) return;
     const tagMap = this.tagMap();
     const rules = [];
 
@@ -117,7 +133,8 @@ class TagColors {
         `a.tag[href=${cssString(`#${tag}`)} i], .cm-hashtag.cm-tag-${cls} { color: ${c}; background-color: color-mix(in srgb, ${c} 15%, transparent); }`
       );
     }
-    this.sheet.replaceSync(rules.join("\n"));
+    this.css = rules.join("\n");
+    for (const sheet of this.sheets.values()) sheet.replaceSync(this.css);
   }
 }
 
