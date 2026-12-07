@@ -27,15 +27,15 @@ function healthSummary(r, hugeMB) {
   const lines = [
     "# Vault health",
     "",
-    `- ${r.notes} notes, ${r.attachments} attachments`,
-    `- ${r.broken.length} broken links`,
-    `- ${r.empty.length} empty notes`,
-    `- ${r.unused.length} unused attachments`,
-    `- ${r.huge.length} files over ${hugeMB} MB`,
-    `- ${r.orphans.length} orphan notes`,
+    `- ${r.notes} ${r.notes === 1 ? "note" : "notes"}, ${r.attachments} ${r.attachments === 1 ? "attachment" : "attachments"}`,
+    `- ${r.broken.length} broken ${r.broken.length === 1 ? "link" : "links"}`,
+    `- ${r.empty.length} empty ${r.empty.length === 1 ? "note" : "notes"}`,
+    `- ${r.unused.length} unused ${r.unused.length === 1 ? "attachment" : "attachments"}`,
+    `- ${r.huge.length} ${r.huge.length === 1 ? "file" : "files"} over ${hugeMB} MB`,
+    `- ${r.orphans.length} orphan ${r.orphans.length === 1 ? "note" : "notes"}`,
   ];
-  if (r.untagged) lines.push(`- ${r.untagged.length} notes without tags`);
-  if (r.conflicts) lines.push(`- ${r.conflicts} iCloud conflict copies`);
+  if (r.untagged) lines.push(`- ${r.untagged.length} ${r.untagged.length === 1 ? "note" : "notes"} without tags`);
+  if (r.conflicts) lines.push(`- ${r.conflicts} iCloud conflict ${r.conflicts === 1 ? "copy" : "copies"}`);
   return lines.join("\n");
 }
 
