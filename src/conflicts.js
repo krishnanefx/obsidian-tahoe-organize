@@ -290,7 +290,7 @@ class ConflictsView extends ItemView {
           }
         });
         this.action(row, "Move to Trash", async () => {
-          const ok = await confirm(this.app, { title: `Move “${f.path}” to the Trash?`, message: `${f.files} files inside will go to the Trash with it. Check that “${f.original}” has what you need first.` });
+          const ok = await confirm(this.app, { title: `Move “${f.path}” to the Trash?`, message: `${f.files} ${f.files === 1 ? "file" : "files"} inside will go to the Trash with it. Check that “${f.original}” has what you need first.` });
           if (!ok) return;
           await moveToTrash(this.app, f.path);
           this.rescan();
@@ -335,7 +335,7 @@ class ConflictsView extends ItemView {
     const stats = item.textual ? diffLines(item.a, item.b) : null;
     const added = stats ? stats.filter((d) => d.type === "add").length : 0;
     const removed = stats ? stats.filter((d) => d.type === "del").length : 0;
-    const meta = item.textual ? (stats ? `Original: ${item.original} · copy has +${added} −${removed} lines` : `Original: ${item.original} · too large to compare`) : `Original: ${item.original} · binary file`;
+    const meta = item.textual ? (stats ? `Original: ${item.original} · copy has +${added} −${removed} ${added + removed === 1 ? "line" : "lines"}` : `Original: ${item.original} · too large to compare`) : `Original: ${item.original} · binary file`;
     const row = this.row(list, item.copy, meta, item.hidden ? "settings" : "file");
     this.action(row, this.expanded.has(item.copy) ? "Hide changes" : "Compare", () => {
       if (this.expanded.has(item.copy)) this.expanded.delete(item.copy);
