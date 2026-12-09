@@ -16,7 +16,7 @@ import { TagColors, DEFAULT_TAG_COLORS, FINDER_COLORS } from "./tagcolors";
 import { TitleIndex, suggestionsPlugin, linkAll } from "./linksuggest";
 import { OcrIndex, ImageTextSearchModal } from "./ocr";
 import { isImage, moveFile } from "./util";
-import { inFolders } from "./rules";
+import { inFolders, pickRandom } from "./rules";
 import { LiteratureModal, isBareRef } from "./literature";
 import { findFolder } from "./triage";
 import { loadNode } from "./node";
@@ -118,6 +118,7 @@ export default class TahoeOrganizePlugin extends Plugin {
     // Vault health & iCloud conflicts
     if (f.health) {
       this.addCommand({ id: "vault-health", name: "Check vault health", callback: () => this.activate(VIEW_HEALTH, "tab") });
+      this.addCommand({ id: "random-orphan-note", name: "Open a random note nothing links to", callback: () => this.openRandomOrphan() });
       this.addCommand({ id: "copy-health-summary", name: "Copy a vault health summary", callback: () => this.copyHealthSummary() });
     }
     if (f.conflicts) {
@@ -247,6 +248,13 @@ export default class TahoeOrganizePlugin extends Plugin {
     }
     if (!text || !isBareRef(text)) new Notice("The clipboard doesn't hold an arXiv or DOI link — paste one here");
     new LiteratureModal(this, isBareRef(text) ? text : "").open();
+  }
+
+  async openRandomOrphan() {
+    const r = await analyseVault(this.app, this.settings);
+    const note = pickRandom(r.orphans, Math.random);
+    if (!note) return new Notice("Every note is linked to or from another note");
+    return this.app.workspace.getLeaf(false).openFile(note);
   }
 
   async copyHealthSummary() {

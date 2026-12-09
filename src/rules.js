@@ -39,4 +39,10 @@ function healthSummary(r, hugeMB) {
   return lines.join("\n");
 }
 
-export { inFolders, newerSide, hasTags, healthSummary };
+// One entry of a list at random (rnd is Math.random, passed in so it can be tested); null when empty.
+function pickRandom(list, rnd) {
+  if (!list || !list.length) return null;
+  return list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
+}
+
+export { inFolders, newerSide, hasTags, healthSummary, pickRandom };
