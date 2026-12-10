@@ -39,10 +39,18 @@ function healthSummary(r, hugeMB) {
   return lines.join("\n");
 }
 
+// A size for people: 1.5 MB, 12 KB, 1 byte. Rounds first, so 999.9 KB reads 1.0 MB, never "1000 KB".
+function formatBytes(n) {
+  if (n >= 1e9 || (n >= 1e6 && (n / 1e6).toFixed(1) === "1000.0")) return `${(n / 1e9).toFixed(1)} GB`;
+  if (n >= 1e6 || (n >= 1e3 && Math.round(n / 1e3) >= 1000)) return `${(n / 1e6).toFixed(1)} MB`;
+  if (n >= 1e3) return `${Math.round(n / 1e3)} KB`;
+  return `${n} ${n === 1 ? "byte" : "bytes"}`;
+}
+
 // One entry of a list at random (rnd is Math.random, passed in so it can be tested); null when empty.
 function pickRandom(list, rnd) {
   if (!list || !list.length) return null;
   return list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
 }
 
-export { inFolders, newerSide, hasTags, healthSummary, pickRandom };
+export { inFolders, newerSide, hasTags, healthSummary, pickRandom, formatBytes };
