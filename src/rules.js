@@ -17,9 +17,13 @@ function newerSide(originalMtime, copyMtime) {
 function hasTags(cache) {
   if (!cache) return false;
   if (cache.tags && cache.tags.length) return true;
-  const t = cache.frontmatter && cache.frontmatter.tags;
-  if (Array.isArray(t)) return t.some((x) => String(x).trim());
-  return !!(t && String(t).trim());
+  const fm = cache.frontmatter || {};
+  // Obsidian reads tags, tag and the same with capitals as the tag property.
+  return ["tags", "tag", "Tags", "Tag"].some((key) => {
+    const t = fm[key];
+    if (Array.isArray(t)) return t.some((x) => String(x).trim());
+    return !!(t && String(t).trim());
+  });
 }
 
 // A health report as plain Markdown, for the clipboard.
