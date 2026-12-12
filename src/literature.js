@@ -22,7 +22,15 @@ function parseRef(text) {
   if (arxivDoi) return { kind: "arxiv", id: arxivDoi[1], version: arxivDoi[2] || "" };
   const a = /(?:arxiv\.org\/(?:abs|pdf|html)\/|arxiv:\s*|^)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})(v\d+)?(?:\.pdf)?\b/i.exec(s);
   if (a && (/arxiv/i.test(s) || /^\d{4}\.\d{4,5}(v\d+)?$/.test(s))) return { kind: "arxiv", id: a[1], version: a[2] || "" };
-  const d = /\b(10\.\d{4,9}\/[^\s"<>]+)/i.exec(decodeURIComponent(s));
+  // A link's ?query and #fragment aren't part of the DOI (a %-escaped ? or # is, and decodes below); a malformed % escape is left as typed.
+  const path = /^https?:\/\//i.test(s) ? s.replace(/[?#].*$/, "") : s;
+  let decoded = path;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    // keep the text as it is
+  }
+  const d = /\b(10\.\d{4,9}\/[^\s"<>]+)/i.exec(decoded);
   if (d) return { kind: "doi", id: d[1].replace(/[.,;)\]]+$/, "") };
   return null;
 }
