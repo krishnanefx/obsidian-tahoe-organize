@@ -365,9 +365,9 @@ class ImageTextSearchModal extends SuggestModal {
   }
 }
 
-// Text read from an image is shown as it was, not taken for Markdown: no headings, tags, links or embeds.
+// Text read from an image is shown as it was, not taken for Markdown: no headings, tags, links, embeds or HTML tags.
 function escapeForNote(text) {
-  return text.replace(/^#/gm, "\\#").replace(/(^|[^\w\\])#(?=[\p{L}\p{N}_/-])/gu, "$1\\#").replace(/\[\[/g, "\\[[");
+  return text.replace(/^#/gm, "\\#").replace(/(^|[^\w\\])#(?=[\p{L}\p{N}_/-])/gu, "$1\\#").replace(/\[\[/g, "\\[[").replace(/\]\(/g, "]\\(").replace(/<(?=\/?(?:[a-z][\w-]+(?:\s|\/?>)|[a-z]>))/gi, "\\<");
 }
 
 export { OcrIndex, ImageTextSearchModal, escapeForNote };

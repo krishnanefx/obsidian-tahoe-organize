@@ -127,8 +127,13 @@ async function fromDoi(ref, progress) {
   return meta;
 }
 
+// The family name for the note's title: "Smith, John" is Smith, "Martin Luther King Jr." is King,
+// and a group such as "ATLAS Collaboration" is ATLAS.
 function lastName(author) {
-  const parts = String(author || "").split(/\s+/).filter(Boolean);
+  const text = String(author || "").trim();
+  if (/^[^,]+,\s*\S/.test(text)) return text.split(",")[0].trim();
+  const parts = text.replace(/,/g, " ").split(/\s+/).filter(Boolean);
+  while (parts.length > 1 && /^(jr|sr|ii|iii|iv|collaboration|consortium|group|team|committee)\.?$/i.test(parts[parts.length - 1])) parts.pop();
   return parts.length ? parts[parts.length - 1] : "Unknown";
 }
 
