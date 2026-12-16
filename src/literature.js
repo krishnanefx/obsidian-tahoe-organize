@@ -128,13 +128,16 @@ async function fromDoi(ref, progress) {
 }
 
 // The family name for the note's title: "Smith, John" is Smith, "Martin Luther King Jr." is King,
-// and a group such as "ATLAS Collaboration" is ATLAS.
+// a group such as "ATLAS Collaboration" is ATLAS, and a lowercase particle stays with the name ("Johannes van der Waals" is van der Waals).
 function lastName(author) {
   const text = String(author || "").trim();
   if (/^[^,]+,\s*\S/.test(text)) return text.split(",")[0].trim();
   const parts = text.replace(/,/g, " ").split(/\s+/).filter(Boolean);
   while (parts.length > 1 && /^(jr|sr|ii|iii|iv|collaboration|consortium|group|team|committee)\.?$/i.test(parts[parts.length - 1])) parts.pop();
-  return parts.length ? parts[parts.length - 1] : "Unknown";
+  if (!parts.length) return "Unknown";
+  let first = parts.length - 1;
+  while (first > 1 && /^(van|von|der|den|de|del|della|di|da|dos|das|du|la|le|ter|ten|zu)$/.test(parts[first - 1])) first--;
+  return parts.slice(first).join(" ");
 }
 
 function noteName(meta) {
