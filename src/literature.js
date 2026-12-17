@@ -143,7 +143,7 @@ function lastName(author) {
 function noteName(meta) {
   const safe = (s) => s.replace(/[\\/:*?"<>|#^[\]]+/g, " ").replace(/\s+/g, " ").trim();
   let title = safe(meta.title);
-  if (title.length > 70) title = `${title.slice(0, 70).replace(/\s+\S*$/, "")}…`;
+  if (title.length > 70) title = `${(/\s/.test(title[70]) ? title.slice(0, 70) : title.slice(0, 70).replace(/\s+\S*$/, "")).trimEnd()}…`; // a word that ends exactly at 70 characters stays
   const who = meta.authors.length ? safe(lastName(meta.authors[0])) : "Unknown";
   return [who, meta.year].filter(Boolean).join(" ") + ` - ${title}`;
 }
