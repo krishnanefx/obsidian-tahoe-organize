@@ -38,7 +38,7 @@ function parseRef(text) {
 // Just a link and nothing else (for offering a note on paste).
 function isBareRef(text) {
   const s = String(text || "").trim();
-  return !/\s/.test(s) && s.length < 200 && !!parseRef(s) && (/^https?:\/\/(?:www\.)?(arxiv\.org|doi\.org|dx\.doi\.org)\//i.test(s) || /^(arxiv:)?\d{4}\.\d{4,5}(v\d+)?$/i.test(s) || /^10\.\d{4,9}\//.test(s));
+  return !/\s/.test(s) && s.length < 200 && !!parseRef(s) && (/^https?:\/\/(?:www\.)?(arxiv\.org|doi\.org|dx\.doi\.org)\//i.test(s) || /^(arxiv:)?\d{4}\.\d{4,5}(v\d+)?$/i.test(s) || /^arxiv:[a-z-]+(\.[A-Z]{2})?\/\d{7}(v\d+)?$/i.test(s) || /^(doi:)?10\.\d{4,9}\//i.test(s));
 }
 
 async function get(url, headers = {}) {
