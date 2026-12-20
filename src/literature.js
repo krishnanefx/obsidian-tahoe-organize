@@ -31,7 +31,7 @@ function parseRef(text) {
     // keep the text as it is
   }
   const d = /\b(10\.\d{4,9}\/[^\s"<>]+)/i.exec(decoded);
-  if (d) return { kind: "doi", id: d[1].replace(/[.,;)\]]+$/, "") };
+  if (d) return { kind: "doi", id: d[1].replace(/[.,;)\]/]+$/, "") }; // a link's closing slash isn't part of it
   return null;
 }
 
