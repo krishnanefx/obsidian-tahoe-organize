@@ -87,17 +87,27 @@ function stripJats(s) {
   return clean(String(s || "").replace(/<jats:title>[^<]*<\/jats:title>/gi, "").replace(/<[^>]+>/g, " "));
 }
 
+// Crossref titles can carry inline markup and escaped characters ("<i>E. coli</i> &amp; friends"): plain text for the note's name and front matter.
+function plainTitle(s) {
+  const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+  return clean(
+    String(s || "")
+      .replace(/<\/?(?:i|b|em|strong|sub|sup|scp|mml:[a-z]+|jats:[a-z-]+)\b[^>]*>/gi, "")
+      .replace(/&(?:#(\d+)|#x([\da-f]+)|(amp|lt|gt|quot|apos|nbsp));/gi, (m, dec, hex, name) => (name ? entities[name.toLowerCase()] : String.fromCodePoint(dec ? +dec : parseInt(hex, 16)))),
+  );
+}
+
 async function fromDoi(ref, progress) {
   progress("Looking it up on Crossref…");
   const r = await get(`https://api.crossref.org/works/${encodeURIComponent(ref.id)}`);
   const m = (r.json && r.json.message) || {};
   const date = (m.issued && m.issued["date-parts"] && m.issued["date-parts"][0]) || [];
   const meta = {
-    title: clean((m.title || [])[0]),
+    title: plainTitle((m.title || [])[0]),
     authors: (m.author || []).map((a) => clean([a.given, a.family].filter(Boolean).join(" ") || a.name)).filter(Boolean),
     year: date[0] ? String(date[0]) : "",
     abstract: stripJats(m.abstract),
-    venue: clean((m["container-title"] || [])[0]),
+    venue: plainTitle((m["container-title"] || [])[0]),
     doi: ref.id,
     url: m.URL || `https://doi.org/${ref.id}`,
   };
@@ -257,4 +267,4 @@ class LiteratureModal extends Modal {
   }
 }
 
-export { parseRef, isBareRef, createLiteratureNote, LiteratureModal, noteName };
+export { plainTitle, parseRef, isBareRef, createLiteratureNote, LiteratureModal, noteName };
