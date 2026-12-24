@@ -31,7 +31,12 @@ function parseRef(text) {
     // keep the text as it is
   }
   const d = /\b(10\.\d{4,9}\/[^\s"<>]+)/i.exec(decoded);
-  if (d) return { kind: "doi", id: d[1].replace(/[.,;:!?)\]}*/'’”]+$/, "") }; // a link's closing slash, or a quote or sentence mark after it, isn't part of it
+  if (d) {
+    let id = d[1].replace(/[.,;:!?)\]}*/'’”]+$/, ""); // a link's closing slash, or a quote or sentence mark after it, isn't part of it
+    // bioRxiv and medRxiv links end in the version and the view: .../2020.01.01.123456v1.full.pdf is DOI 10.1101/2020.01.01.123456.
+    if (/\b(?:bio|med)rxiv\.org\//i.test(s)) id = id.replace(/(?:v\d+)?(?:\.(?:full(?:\.pdf)?|abstract|article-info|supplementary-material))?(?:\.pdf)?$/i, "");
+    return { kind: "doi", id };
+  }
   return null;
 }
 
