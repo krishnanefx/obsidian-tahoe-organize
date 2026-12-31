@@ -20,8 +20,8 @@ function parseRef(text) {
   const s = String(text || "").trim();
   const arxivDoi = /10\.48550\/arxiv\.([\w./-]+?)(v\d+)?$/i.exec(s);
   if (arxivDoi) return { kind: "arxiv", id: arxivDoi[1], version: arxivDoi[2] || "" };
-  const a = /(?:(?:arxiv|ar5iv|alphaxiv)\.org\/(?:abs|pdf|html)\/|arxiv:\s*|^)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})(v\d+)?(?:\.pdf)?\b/i.exec(s);
-  if (a && (/arxiv|ar5iv\.org|alphaxiv\.org/i.test(s) || /^\d{4}\.\d{4,5}(v\d+)?$/.test(s))) return { kind: "arxiv", id: a[1], version: a[2] || "" };
+  const a = /(?:(?:arxiv|ar5iv|alphaxiv)\.org\/(?:abs|pdf|html)\/|(?:huggingface\.co|hf\.co)\/papers\/|scirate\.com\/arxiv\/|semanticscholar\.org\/arxiv\/|arxiv:\s*|^)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})(v\d+)?(?:\.pdf)?\b/i.exec(s);
+  if (a && (/arxiv|ar5iv\.org|alphaxiv\.org|(?:huggingface|hf)\.co\/papers\/|scirate\.com\/arxiv\//i.test(s) || /^\d{4}\.\d{4,5}(v\d+)?$/.test(s))) return { kind: "arxiv", id: a[1], version: a[2] || "" };
   // A link's ?query and #fragment aren't part of the DOI (a %-escaped ? or # is, and decodes below); a malformed % escape is left as typed.
   const path = /^https?:\/\//i.test(s) ? s.replace(/[?#].*$/, "") : s;
   let decoded = path;
@@ -44,7 +44,7 @@ function parseRef(text) {
 // Just a link and nothing else (for offering a note on paste).
 function isBareRef(text) {
   const s = String(text || "").trim();
-  return !/\s/.test(s) && s.length < 200 && !!parseRef(s) && (/^https?:\/\/(?:www\.)?(arxiv\.org|ar5iv\.org|alphaxiv\.org|doi\.org|dx\.doi\.org)\//i.test(s) || /^(arxiv:)?\d{4}\.\d{4,5}(v\d+)?$/i.test(s) || /^arxiv:[a-z-]+(\.[A-Z]{2})?\/\d{7}(v\d+)?$/i.test(s) || /^(doi:)?10\.\d{4,9}\//i.test(s));
+  return !/\s/.test(s) && s.length < 200 && !!parseRef(s) && (/^https?:\/\/(?:www\.)?(export\.arxiv\.org|arxiv\.org|ar5iv\.org|alphaxiv\.org|huggingface\.co\/papers|hf\.co\/papers|scirate\.com\/arxiv|doi\.org|dx\.doi\.org)\//i.test(s) || /^(arxiv:)?\d{4}\.\d{4,5}(v\d+)?$/i.test(s) || /^arxiv:[a-z-]+(\.[A-Z]{2})?\/\d{7}(v\d+)?$/i.test(s) || /^(doi:)?10\.\d{4,9}\//i.test(s));
 }
 
 async function get(url, headers = {}) {
