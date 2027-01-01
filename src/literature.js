@@ -20,7 +20,7 @@ function parseRef(text) {
   const s = String(text || "").trim();
   const arxivDoi = /10\.48550\/arxiv\.([\w./-]+?)(v\d+)?$/i.exec(s);
   if (arxivDoi) return { kind: "arxiv", id: arxivDoi[1], version: arxivDoi[2] || "" };
-  const a = /(?:(?:arxiv|ar5iv|alphaxiv)\.org\/(?:abs|pdf|html)\/|(?:huggingface\.co|hf\.co)\/papers\/|scirate\.com\/arxiv\/|semanticscholar\.org\/arxiv\/|arxiv:\s*|^)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})(v\d+)?(?:\.pdf)?\b/i.exec(s);
+  const a = /(?:(?:arxiv|ar5iv|alphaxiv)\.org\/(?:abs|pdf|html|format|ps|src|e-print|overview)\/|(?:huggingface\.co|hf\.co)\/papers\/|scirate\.com\/arxiv\/|semanticscholar\.org\/arxiv\/|arxiv:\s*|^)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})(v\d+)?(?:\.pdf)?\b/i.exec(s);
   if (a && (/arxiv|ar5iv\.org|alphaxiv\.org|(?:huggingface|hf)\.co\/papers\/|scirate\.com\/arxiv\//i.test(s) || /^\d{4}\.\d{4,5}(v\d+)?$/.test(s))) return { kind: "arxiv", id: a[1], version: a[2] || "" };
   // A link's ?query and #fragment aren't part of the DOI (a %-escaped ? or # is, and decodes below); a malformed % escape is left as typed.
   const path = /^https?:\/\//i.test(s) ? s.replace(/[?#].*$/, "") : s;
